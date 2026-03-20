@@ -1,0 +1,97 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Job 1: Unit + Integration (no services needed) ──────────────────────────
+  unit:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run unit & integration tests
+        run: npm test -- --reporter=verbose --reporter=json --outputFile=test-results.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: test-results.json
+          retention-days: 7
+
+  # ── Job 2: E2E (real services via Docker Compose) ───────────────────────────
+  e2e:
+    name: E2E Tests (httpbin · Jaeger · Tempo)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Start services
+        run: |
+          docker compose -f .github/docker-compose.e2e.yml up -d
+          echo "Waiting for services to be ready..."
+
+      - name: Wait for httpbin
+        run: |
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8080/get && break
+            echo "Waiting for httpbin... ($i/20)"
+            sleep 2
+          done
+
+      - name: Wait for Jaeger
+        run: |
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:16686/api/services && break
+            echo "Waiting for Jaeger... ($i/20)"
+            sleep 2
+          done
+
+      - name: Wait for Tempo
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3200/api/echo && break
+            echo "Waiting for Tempo... ($i/30)"
+            sleep 2
+          done
+
+      - name: Run E2E tests
+        env:
+          HTTPBIN_URL: http://localhost:8080
+          JAEGER_URL: http://localhost:16686
+          JAEGER_OTLP: http://localhost:4318
+          TEMPO_URL: http://localhost:3200
+          TEMPO_OTLP: http://localhost:4319
+        run: npm run test:e2e -- --reporter=verbose --reporter=json --outputFile=e2e-results.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-test-results
+          path: e2e-results.json
+          retention-days: 7
+
+      - name: Stop services
+        if: always()
+        run: docker compose -f .github/docker-compose.e2e.yml down

@@ -1,0 +1,45 @@
+.react-flow__controls {
+  background: #1a1d27;
+  border: 1px solid #2a2d3e;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.react-flow__controls-button {
+  background: #1a1d27;
+  border: none;
+  border-bottom: 1px solid #2a2d3e;
+  color: #94a3b8;
+  fill: #94a3b8;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+}
+
+.react-flow__controls-button:hover {
+  background: #2a2d3e;
+  fill: #e2e8f0;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow__controls-button svg {
+  fill: inherit;
+  max-width: 14px;
+  max-height: 14px;
+}
+
+.react-flow__minimap {
+  background: #12151f !important;
+  border: 1px solid #1e2130;
+  border-radius: 8px;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(139, 92, 246, 0.1);
+  stroke: #8b5cf6;
+  stroke-width: 2;
+}
