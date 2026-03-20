@@ -13,7 +13,8 @@
     "test:ui": "vitest --ui",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "test:e2e:watch": "vitest --config vitest.e2e.config.ts",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e",
+    "cli": "tsx cli/index.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.1",
@@ -42,6 +43,7 @@
     "@vitejs/plugin-react": "^4.6.0",
     "@vitest/ui": "^4.1.0",
     "jsdom": "^29.0.1",
+    "tsx": "^4.21.0",
     "typescript": "~5.8.3",
     "vite": "^7.0.4",
     "vitest": "^4.1.0"
